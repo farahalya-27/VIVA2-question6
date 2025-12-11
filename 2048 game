@@ -1,0 +1,195 @@
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Main.java to edit this template
+ */
+package viva2q6;
+import java.util.Scanner;
+import java.util.Random;
+/**
+ *
+ * @author 24001
+ */
+public class VIVA2Q6 {
+
+    /**
+     * @param args the command line arguments
+     */
+    public static void main(String[] args) {
+        Scanner scan = new Scanner(System.in);
+        Random rand = new Random();
+        //size of the grid
+        int[][] grid = new int[4][4];
+        // random place for the first input
+        int row1 = rand.nextInt(4);
+        int col1 = rand.nextInt(4);
+        grid[row1][col1] = 2;
+       
+        //second tile but not at the same tile
+        while(true){
+            int row2 = rand.nextInt(4);
+            int col2 = rand.nextInt(4);
+            //to make sure it is not the same tile
+            if(grid[row2][col2] == 0){
+                grid[row2][col2] = 2;
+                break;
+            }
+        }
+                    
+        //the first display of the grid
+        System.out.println("Starting grid: ");
+        printGrid(grid);
+        //loop until user want to quit
+        while(true){
+            System.out.println("\nCurrent Grid: ");
+            printGrid(grid);
+             //ask user to input direction
+        System.out.print("Enter move direction ( left, right, up, down, quit): ");
+        String direction = scan.next().toLowerCase();//convert all input to lowercase
+         //stop the game
+        if(direction.equals("quit")){
+            System.out.println("Game ended");
+            break;
+        }
+        // copy grid before move
+        int[][] before = copyGrid(grid);
+        //movement
+        switch(direction){
+            case "left" : moveLeft(grid); break;
+            case "right" : moveRight(grid); break;
+            case "up" : moveUp(grid); break;
+            case "down" : moveDown(grid); break;
+            default:
+                System.out.println("Invalid direction");
+                break;
+        }
+        // after valid movement , add random tile(2 or 4)
+        if(!sameGrid(before, grid)){
+            addRandomTile(grid);
+        }
+    }
+    }
+    //print each element on the grid
+   public static void printGrid(int[][] g){     
+       for(int i = 0 ; i < 4 ; i++){
+           for(int j = 0 ; j < 4 ; j++){
+               System.out.print(g[i][j]+ " ");
+           }
+           System.out.println();
+       }
+   }
+   //to check the before and after movement is not the same
+    public static int[][] copyGrid(int[][] g){
+        int[][] copy = new int[4][4];
+        for(int i = 0; i < 4 ; i++)
+            for(int j = 0 ; j < 4 ; j++)
+                copy[i][j] = g[i][j];
+                return copy;
+}
+    public static void moveLeft(int[][] grid){
+        for(int i = 0 ; i < 4 ; i++){
+            int[] row = grid[i];
+            row = compress(row);
+            row = merge(row);
+            row = compress(row);
+            grid[i] = row;
+        }
+    }
+    public static void moveRight(int[][] grid){
+        for(int i = 0; i < 4 ; i++){
+            int[] row = reverse(grid[i]);
+            row = compress(row);
+            row = merge(row);
+            row = compress(row);
+            grid[i] = reverse(row);
+    }
+    }
+    public static void moveUp(int[][] grid){
+        for(int c = 0 ; c < 4 ; c++){
+            int[] column = new int[4];
+            for(int r = 0 ; r < 4 ; r++)
+                column[r] = grid[r][c];
+            column = compress(column);
+            column = merge(column);
+            column = compress(column);
+            
+            for(int r = 0 ; r < 4 ; r++){
+                grid[r][c] = column[r];
+        }
+    }
+    }
+    public static void moveDown ( int[][] grid){
+        for(int c = 0 ; c < 4 ; c++){
+            int[] column = new int[4];
+            for(int r = 0 ; r < 4 ; r++){
+                column[r] = grid[r][c];
+            }
+            column = reverse(column);
+            column = compress(column);
+            column = merge(column);
+            column = compress(column);
+            column = reverse(column);
+            
+            for(int r= 0 ; r < 4 ; r++){
+                grid[r][c] = column[r];
+            }
+        }
+    }
+    public static int[] compress(int[] arr){
+        //make new array to store compress version
+        int[] newArr = new int[4];
+        int index = 0;
+        for(int i = 0 ; i < arr.length ; i++){
+            int num = arr[i];
+            if(num != 0){
+                newArr[index++] = num;
+        }
+    }
+        return newArr;
+}
+    // merge two equal number = num * 2
+    public static int[] merge(int[] arr){
+        for(int i = 0 ; i < 3 ; i++){
+            if(arr[i] != 0 && arr[i] == arr[i + 1]){
+                arr[i] *= 2;
+                arr[i + 1] = 0;
+            }
+        }
+        return arr;
+    }
+    //reverse the position if move to the left or down
+    public static int[] reverse(int[] arr){
+        int[] newArr = new int[4];
+        for(int i = 0 ; i < 4 ; i++){
+            newArr[i] = arr[3 - i];
+        }
+        return newArr;
+    }
+    public static void addRandomTile(int[][] grid){
+        Random rand = new Random();
+        boolean hasEmpty = false;
+        for(int i = 0; i < 4 ; i++){
+            for(int j = 0 ; j < 4 ; j++){
+                if(grid[i][j] == 0)
+                    hasEmpty = true;
+            }
+        }if(!hasEmpty) return;
+         while(true){
+             int row = rand.nextInt(4);
+             int col = rand.nextInt(4);
+             if(grid[row][col] == 0){
+                 grid[row][col] = (rand.nextInt(10) == 0 ? 4 : 2);
+                 break;
+             }
+         }
+         }  
+         public static boolean sameGrid(int[][] a, int[][] b){
+             for(int i = 0 ; i < 4 ; i++)
+                 for(int j = 0 ; j < 4 ; j++)
+                     if(a[i][j] != b[i][j]) return false;
+             return true;
+                 }
+            
+    }
+
+
+    
